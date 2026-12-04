@@ -1,0 +1,17 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: "sentinelops-webhook"
+  group_by:
+    - alertname
+    - severity
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 4h
+
+receivers:
+  - name: "sentinelops-webhook"
+    webhook_configs:
+      - url: "http://172.17.0.1:5000/webhook"
+        send_resolved: true

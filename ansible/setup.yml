@@ -1,0 +1,28 @@
+---
+- name: SentinelOps Infrastructure Setup
+  hosts: local
+  become: false
+
+  tasks:
+    - name: Check system uptime
+      command: uptime
+      register: system_uptime
+      changed_when: false
+
+    - name: Check memory usage
+      command: free -h
+      register: memory_info
+      changed_when: false
+
+    - name: Check disk usage
+      command: df -h /
+      register: disk_info
+      changed_when: false
+
+    - name: Display system information
+      debug:
+        msg:
+          - "Uptime: {{ system_uptime.stdout }}"
+          - "Memory: {{ memory_info.stdout }}"
+          - "Disk: {{ disk_info.stdout }}"
+

@@ -9,3 +9,5 @@ logs/*
 *.tfstate.*
 .terraform/
 .vscode/
+app/venv/
+*.backup

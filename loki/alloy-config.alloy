@@ -1,0 +1,37 @@
+local.file_match "sentinelops" {
+  path_targets = [{
+    __path__ = "/var/log/sentinelops/*.jsonl",
+    job      = "sentinelops-incidents",
+  }]
+}
+
+loki.source.file "sentinelops" {
+  targets    = local.file_match.sentinelops.targets
+  forward_to = [loki.process.sentinelops.receiver]
+}
+
+loki.process "sentinelops" {
+  stage.json {
+    expressions = {
+      alertname = "alertname",
+      severity  = "severity",
+      status    = "status",
+    }
+  }
+
+  stage.labels {
+    values = {
+      alertname = "alertname",
+      severity  = "severity",
+      status    = "status",
+    }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
