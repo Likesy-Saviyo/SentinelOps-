@@ -1,3 +1,4 @@
+
 from flask import Flask, request, jsonify
 from datetime import datetime, timezone
 import json
@@ -37,6 +38,8 @@ def health():
 
 
 def save_incident(incident):
+    os.makedirs(os.path.dirname(INCIDENT_LOG), exist_ok=True)
+
     with open(INCIDENT_LOG, "a", encoding="utf-8") as log_file:
         log_file.write(json.dumps(incident) + "\n")
 
@@ -81,6 +84,7 @@ def webhook():
             "status": alert.get("status", webhook_status),
             "alertname": labels.get("alertname", "Unknown"),
             "severity": labels.get("severity", "unknown"),
+            "server": labels.get("server", "unknown"),
             "instance": labels.get("instance", "unknown"),
             "summary": annotations.get("summary", ""),
             "description": annotations.get("description", ""),
@@ -89,21 +93,36 @@ def webhook():
             "fingerprint": alert.get("fingerprint")
         }
 
+        # Automatic incident classification
         incident["classification"] = classify_incident(incident)
-        incident["diagnostics"] = collect_diagnostics()
+
+        # Local and affected-server diagnostics
+        incident["diagnostics"] = collect_diagnostics(incident)
+
+        # Safe remediation assessment
         incident["remediation"] = run_remediation(incident)
+
+        # Incident verification
         incident["verification"] = verify_incident(incident)
 
+        # Save incident
         save_incident(incident)
+
         processed_count += 1
 
         print("\n========== SENTINELOPS INCIDENT ==========")
         print(f"Alert: {incident['alertname']}")
+        print(f"Server: {incident['server']}")
+        print(f"Instance: {incident['instance']}")
         print(f"Status: {incident['status']}")
         print(f"Priority: {incident['classification']['priority']}")
         print(f"Category: {incident['classification']['category']}")
+        print(f"Remote Diagnostics: {incident['diagnostics']['remote_diagnostics']['status']}")
         print(f"Remediation: {incident['remediation']['action']}")
-        print(f"Verification: {incident['verification']['verification_status']}")
+        print(
+            f"Verification: "
+            f"{incident['verification']['verification_status']}"
+        )
         print("==========================================\n")
 
     return jsonify({
@@ -115,4 +134,9 @@ def webhook():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=False
+    )
+
