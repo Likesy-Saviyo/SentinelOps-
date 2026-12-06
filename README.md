@@ -334,3 +334,17 @@ This is a personal DevOps learning project developed in a local virtualized lab 
 
 **Project:** SentinelOps  
 **Focus:** Linux | DevOps | Infrastructure Monitoring | Automation | Incident Response
+
+## Project Screenshots
+
+### Grafana Infrastructure Dashboard
+![Grafana Dashboard](docs/screenshots/grafana_redacted.png)
+
+### Prometheus Monitoring Targets
+![Prometheus Targets](docs/screenshots/prometheus_redacted.png)
+
+### Alertmanager
+![Alertmanager](docs/screenshots/alertmanager_redacted.png)
+
+### Loki Incident Logs
+![Loki Incident Logs](docs/screenshots/loki_redacted.png)
