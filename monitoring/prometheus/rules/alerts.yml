@@ -5,50 +5,49 @@ groups:
 
       - alert: HighCPUUsage
         expr: |
-          100 - (avg by (instance) (
-            rate(node_cpu_seconds_total{mode="idle"}[5m])
-          ) * 100) > 80
-        for: 2m
-        labels:
-          severity: warning
-        annotations:
-          summary: "High CPU usage detected"
-          description: "CPU usage has exceeded 80% for more than 2 minutes."
-
-      - alert: HighMemoryUsage
-        expr: |
-          100 * (1 - (
-            node_memory_MemAvailable_bytes
-            /
-            node_memory_MemTotal_bytes
-          )) > 85
-        for: 2m
-        labels:
-          severity: warning
-        annotations:
-          summary: "High memory usage detected"
-          description: "Memory usage has exceeded 85% for more than 2 minutes."
-
-      - alert: HighDiskUsage
-        expr: |
-          100 * (1 - (
-            node_filesystem_avail_bytes{mountpoint="/",fstype="ext4"}
-            /
-            node_filesystem_size_bytes{mountpoint="/",fstype="ext4"}
+          100 * (1 - avg by (server) (
+            rate(node_cpu_seconds_total{mode="idle", server!=""}[5m])
           )) > 80
         for: 2m
         labels:
           severity: warning
         annotations:
-          summary: "High disk usage detected"
-          description: "WSL root filesystem usage has exceeded 80% for more than 2 minutes."
+          summary: "High CPU usage on {{ $labels.server }}"
+          description: "CPU usage has exceeded 80% for more than 2 minutes on {{ $labels.server }}."
+
+      - alert: HighMemoryUsage
+        expr: |
+          100 * (1 - (
+            node_memory_MemAvailable_bytes{server!=""}
+            /
+            node_memory_MemTotal_bytes{server!=""}
+          )) > 85
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage on {{ $labels.server }}"
+          description: "Memory usage has exceeded 85% for more than 2 minutes on {{ $labels.server }}."
+
+      - alert: HighDiskUsage
+        expr: |
+          100 * (1 - (
+            node_filesystem_avail_bytes{mountpoint="/",fstype!="tmpfs",server!=""}
+            /
+            node_filesystem_size_bytes{mountpoint="/",fstype!="tmpfs",server!=""}
+          )) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High disk usage on {{ $labels.server }}"
+          description: "Root filesystem usage has exceeded 80% for more than 2 minutes on {{ $labels.server }}."
 
       - alert: NodeExporterDown
-        expr: up{job="node-exporter"} == 0
+        expr: up{job="node-exporter",server!=""} == 0
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "Node Exporter is down"
-          description: "Prometheus cannot scrape Node Exporter."
-
+          summary: "Node Exporter down on {{ $labels.server }}"
+          description: "Prometheus cannot scrape Node Exporter on {{ $labels.server }}."
